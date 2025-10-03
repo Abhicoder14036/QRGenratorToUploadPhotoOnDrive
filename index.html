@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drive Upload QR Generator</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #00d4ff;
+      --secondary: #6c63ff;
+      --dark: #0f172a;
+      --darker: #0a0f1c;
+      --light: #e2e8f0;
+      --accent: #ff2e63;
+      --success: #00ff9d;
+      --card-bg: rgba(15, 23, 42, 0.8);
+      --card-border: rgba(0, 212, 255, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+      color: var(--light);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(108, 99, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(255, 46, 99, 0.05) 0%, transparent 50%);
+      z-index: -1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(to right, var(--primary), var(--secondary), var(--accent));
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .header h1 i {
+      color: var(--primary);
+    }
+
+    .subtitle {
+      color: var(--light);
+      opacity: 0.8;
+      font-size: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label i {
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--light);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2);
+      outline: none;
+    }
+
+    .input-with-icon {
+      position: relative;
+    }
+
+    .input-with-icon i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--light);
+      opacity: 0.7;
+    }
+
+    .input-with-icon input {
+      padding-left: 45px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 14px 20px;
+      border-radius: 8px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 150px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.5s;
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    button.primary {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    button.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--light);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    button.secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    button.success {
+      background: var(--success);
+      color: var(--dark);
+    }
+
+    button.success:hover {
+      background: #00e68a;
+    }
+
+    .qr-customization {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .qr-customization h3 {
+      margin-bottom: 15px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .color-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .color-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .color-control label {
+      min-width: 120px;
+    }
+
+    .color-control input[type="color"] {
+      width: 50px;
+      height: 40px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .design-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .design-option {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .design-option:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .design-option.active {
+      background: rgba(0, 212, 255, 0.2);
+      border-color: var(--primary);
+    }
+
+    .design-option i {
+      font-size: 24px;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .logo-upload {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logo-upload h4 {
+      margin-bottom: 15px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-preview {
+      width: 100px;
+      height: 100px;
+      border: 2px dashed rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .logo-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      display: none;
+    }
+
+    .logo-preview .placeholder {
+      color: rgba(255, 255, 255, 0.5);
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .logo-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .logo-controls button {
+      min-width: auto;
+      flex: none;
+    }
+
+    .logo-size-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .logo-size-control input {
+      flex: 1;
+    }
+
+    #qrcode {
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      /* display: inline-block; */
+      border-radius: 12px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 100%;
+      max-width: 350px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .hint {
+      margin-top: 12px;
+      color: var(--light);
+      opacity: 0.8;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .hint i {
+      color: var(--primary);
+      margin-right: 5px;
+    }
+
+    .footer {
+      margin-top: 25px;
+      text-align: center;
+      color: var(--light);
+      opacity: 0.7;
+      font-size: 13px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+      
+      .header h1 {
+        font-size: 26px;
+      }
+      
+      .row {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+      
+      .color-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 15px;
+      }
+      
+      .header h1 {
+        font-size: 22px;
+      }
+      
+      input[type="text"] {
+        padding: 12px;
+      }
+      
+      .qr-customization {
+        padding: 15px;
+      }
+    }
+
+    /* Animation for QR code */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    /* Loading animation */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Techno grid background */
+    .grid-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: -1;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-input-wrapper input[type=file] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-qrcode"></i> Drive Upload QR Generator</h1>
+      <p class="subtitle">Paste your Google Form upload link (or any Google Drive upload page link). The QR will redirect users to that page.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="url"><i class="fas fa-link"></i> Upload / Form Link:</label>
+      <div class="input-with-icon">
+        <i class="fas fa-globe"></i>
+        <input id="url" type="text" placeholder="https://docs.google.com/forms/d/.../viewform" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="size"><i class="fas fa-expand-alt"></i> QR Size (px):</label>
+      <input id="size" type="text" value="300" />
+    </div>
+
+    <div class="qr-customization">
+      <h3><i class="fas fa-palette"></i> QR Customization</h3>
+      
+      <div class="color-controls">
+        <div class="color-control">
+          <label for="qrColor">QR Color:</label>
+          <input type="color" id="qrColor" value="#000000">
+        </div>
+        
+        <div class="color-control">
+          <label for="bgColor">Background:</label>
+          <input type="color" id="bgColor" value="#ffffff">
+        </div>
+      </div>
+      
+      <div class="design-options">
+        <div class="design-option active" data-design="default">
+          <i class="fas fa-square"></i>
+          <span>Default</span>
+        </div>
+        <div class="design-option" data-design="dots">
+          <i class="fas fa-circle"></i>
+          <span>Dots</span>
+        </div>
+        <div class="design-option" data-design="rounded">
+          <i class="fas fa-dot-circle"></i>
+          <span>Rounded</span>
+        </div>
+        <div class="design-option" data-design="gradient">
+          <i class="fas fa-fill-drip"></i>
+          <span>Gradient</span>
+        </div>
+      </div>
+
+      <div class="logo-upload">
+        <h4><i class="fas fa-image"></i> Logo in QR Center</h4>
+        
+        <div class="logo-preview">
+          <div class="placeholder">No logo selected</div>
+          <img id="logoPreview" src="" alt="Logo Preview">
+        </div>
+        
+        <div class="file-input-wrapper">
+          <button class="secondary" style="width: 100%;">
+            <i class="fas fa-upload"></i> Upload Logo
+          </button>
+          <input type="file" id="logoUpload" accept="image/*">
+        </div>
+        
+        <div class="logo-controls">
+          <button id="removeLogo" class="secondary" disabled>
+            <i class="fas fa-times"></i> Remove Logo
+          </button>
+        </div>
+        
+        <div class="logo-size-control">
+          <label for="logoSize">Logo Size (% of QR):</label>
+          <input type="range" id="logoSize" min="10" max="30" value="20">
+          <span id="logoSizeValue">20%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="generate" class="primary"><i class="fas fa-bolt"></i> Generate QR</button>
+      <button id="downloadPng" class="secondary" disabled><i class="fas fa-download"></i> PNG</button>
+      <button id="downloadJpeg" class="secondary" disabled><i class="fas fa-download"></i> JPEG</button>
+      <button id="downloadPdf" class="secondary" disabled><i class="fas fa-file-pdf"></i> PDF</button>
+      <button id="clear" class="secondary"><i class="fas fa-trash-alt"></i> Clear</button>
+    </div>
+
+    <div id="qrcode" aria-hidden="true"></div>
+    
+    <p class="hint">
+      <i class="fas fa-lightbulb"></i>
+      <strong>Tip:</strong> Create a Google Form with a <b>File upload</b> question, copy its link, and paste it here. Users scanning the QR will be taken directly to your form.
+    </p>
+
+    <div class="footer">
+      <p>Made by Abhishek Mishra  | Drive Upload QR Generator</p>
+    </div>
+  </div>
+
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    const qrContainer = document.getElementById('qrcode');
+    const generateBtn = document.getElementById('generate');
+    const downloadPngBtn = document.getElementById('downloadPng');
+    const downloadJpegBtn = document.getElementById('downloadJpeg');
+    const downloadPdfBtn = document.getElementById('downloadPdf');
+    const clearBtn = document.getElementById('clear');
+    const qrColorInput = document.getElementById('qrColor');
+    const bgColorInput = document.getElementById('bgColor');
+    const designOptions = document.querySelectorAll('.design-option');
+    const logoUpload = document.getElementById('logoUpload');
+    const logoPreview = document.getElementById('logoPreview');
+    const removeLogoBtn = document.getElementById('removeLogo');
+    const logoSizeSlider = document.getElementById('logoSize');
+    const logoSizeValue = document.getElementById('logoSizeValue');
+
+    let lastCanvas = null;
+    let currentDesign = 'default';
+    let logoImage = null;
+    let logoSize = 20; // percentage of QR size
+
+    // Update logo size display
+    logoSizeSlider.addEventListener('input', () => {
+      logoSize = parseInt(logoSizeSlider.value);
+      logoSizeValue.textContent = `${logoSize}%`;
+    });
+
+    // Set up design selection
+    designOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        designOptions.forEach(opt => opt.classList.remove('active'));
+        option.classList.add('active');
+        currentDesign = option.getAttribute('data-design');
+      });
+    });
+
+    // Handle logo upload
+    logoUpload.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          logoImage = new Image();
+          logoImage.onload = function() {
+            logoPreview.src = event.target.result;
+            logoPreview.style.display = 'block';
+            document.querySelector('.logo-preview .placeholder').style.display = 'none';
+            removeLogoBtn.disabled = false;
+          };
+          logoImage.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Handle logo removal
+    removeLogoBtn.addEventListener('click', function() {
+      logoImage = null;
+      logoPreview.src = '';
+      logoPreview.style.display = 'none';
+      document.querySelector('.logo-preview .placeholder').style.display = 'block';
+      removeLogoBtn.disabled = true;
+      logoUpload.value = '';
+    });
+
+    function clearQR() {
+      qrContainer.innerHTML = '';
+      qrContainer.classList.remove('fade-in');
+      lastCanvas = null;
+      downloadPngBtn.disabled = true;
+      downloadJpegBtn.disabled = true;
+      downloadPdfBtn.disabled = true;
+    }
+
+    generateBtn.addEventListener('click', () => {
+      const url = document.getElementById('url').value.trim();
+      const size = parseInt(document.getElementById('size').value) || 300;
+      if (!url) {
+        alert('Please enter a URL.');
+        return;
+      }
+
+      // Show loading state
+      const originalText = generateBtn.innerHTML;
+      generateBtn.innerHTML = '<div class="loading"></div> Generating...';
+      generateBtn.disabled = true;
+
+      // clear existing
+      clearQR();
+
+      // Get customization values
+      const qrColor = qrColorInput.value;
+      const bgColor = bgColorInput.value;
+
+      // QRCode.js can render to a table or canvas. We force canvas by creating a canvas and copying data.
+      // create a temporary container
+      const temp = document.createElement('div');
+      qrContainer.appendChild(temp);
+
+      // Apply design based on selection
+      let colorDark = qrColor;
+      let colorLight = bgColor;
+      
+      // For gradient design, we'll handle it differently
+      if (currentDesign === 'gradient') {
+        colorDark = '#000000'; // Default, we'll replace with gradient later
+      }
+
+      const qr = new QRCode(temp, {
+        text: url,
+        width: size,
+        height: size,
+        colorDark: colorDark,
+        colorLight: colorLight,
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      // QRCode.js sometimes creates a <img> or <canvas>. Wait a tick to fetch it
+      setTimeout(() => {
+        // find canvas or img inside temp
+        const img = temp.querySelector('img');
+        const canvas = temp.querySelector('canvas');
+
+        if (canvas) {
+          // Apply design modifications
+          applyDesign(canvas, currentDesign, qrColor, bgColor);
+          // Add logo if exists
+          if (logoImage) {
+            addLogoToQR(canvas, logoImage, logoSize);
+          }
+          lastCanvas = canvas;
+        } else if (img) {
+          // convert img to canvas
+          const c = document.createElement('canvas');
+          c.width = size; 
+          c.height = size;
+          const ctx = c.getContext('2d');
+          const image = new Image();
+          image.onload = () => {
+            ctx.drawImage(image, 0, 0, size, size);
+            // Apply design modifications
+            applyDesign(c, currentDesign, qrColor, bgColor);
+            // Add logo if exists
+            if (logoImage) {
+              addLogoToQR(c, logoImage, logoSize);
+            }
+            // replace the temp content with canvas for consistency
+            temp.innerHTML = '';
+            temp.appendChild(c);
+            lastCanvas = c;
+            qrContainer.classList.add('fade-in');
+            downloadPngBtn.disabled = false;
+            downloadJpegBtn.disabled = false;
+            downloadPdfBtn.disabled = false;
+            generateBtn.innerHTML = originalText;
+            generateBtn.disabled = false;
+          };
+          image.crossOrigin = 'anonymous';
+          image.src = img.src;
+          return;
+        } else {
+          alert('Error generating QR code.');
+          generateBtn.innerHTML = originalText;
+          generateBtn.disabled = false;
+          return;
+        }
+
+        // enable downloads
+        qrContainer.classList.add('fade-in');
+        downloadPngBtn.disabled = false;
+        downloadJpegBtn.disabled = false;
+        downloadPdfBtn.disabled = false;
+        generateBtn.innerHTML = originalText;
+        generateBtn.disabled = false;
+      }, 200);
+    });
+
+    // Apply different design styles to the QR code
+    function applyDesign(canvas, design, qrColor, bgColor) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const imageData = ctx.getImageData(0, 0, size, size);
+      const data = imageData.data;
+      
+      // Create a temporary canvas to work with
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = size;
+      tempCanvas.height = size;
+      const tempCtx = tempCanvas.getContext('2d');
+      tempCtx.putImageData(imageData, 0, 0);
+      
+      // Clear the original canvas
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, size, size);
+      
+      // Apply different designs
+      if (design === 'dots') {
+        // Draw dots instead of squares
+        const dotSize = 4;
+        const spacing = 6;
+        
+        for (let y = 0; y < size; y += spacing) {
+          for (let x = 0; x < size; x += spacing) {
+            // Sample the center of the potential dot area
+            const sampleX = Math.min(x + spacing/2, size-1);
+            const sampleY = Math.min(y + spacing/2, size-1);
+            const pixel = tempCtx.getImageData(sampleX, sampleY, 1, 1).data;
+            
+            // If it's a dark pixel (QR code), draw a dot
+            if (pixel[0] < 128) {
+              ctx.fillStyle = qrColor;
+              ctx.beginPath();
+              ctx.arc(x + spacing/2, y + spacing/2, dotSize, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      } else if (design === 'rounded') {
+        // Draw rounded squares
+        const blockSize = 6;
+        const radius = 2;
+        
+        for (let y = 0; y < size; y += blockSize) {
+          for (let x = 0; x < size; x += blockSize) {
+            // Sample the center of the potential block
+            const sampleX = Math.min(x + blockSize/2, size-1);
+            const sampleY = Math.min(y + blockSize/2, size-1);
+            const pixel = tempCtx.getImageData(sampleX, sampleY, 1, 1).data;
+            
+            // If it's a dark pixel (QR code), draw a rounded square
+            if (pixel[0] < 128) {
+              ctx.fillStyle = qrColor;
+              ctx.beginPath();
+              ctx.moveTo(x + radius, y);
+              ctx.lineTo(x + blockSize - radius, y);
+              ctx.quadraticCurveTo(x + blockSize, y, x + blockSize, y + radius);
+              ctx.lineTo(x + blockSize, y + blockSize - radius);
+              ctx.quadraticCurveTo(x + blockSize, y + blockSize, x + blockSize - radius, y + blockSize);
+              ctx.lineTo(x + radius, y + blockSize);
+              ctx.quadraticCurveTo(x, y + blockSize, x, y + blockSize - radius);
+              ctx.lineTo(x, y + radius);
+              ctx.quadraticCurveTo(x, y, x + radius, y);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+        }
+      } else if (design === 'gradient') {
+        // Apply gradient to QR code
+        const gradient = ctx.createLinearGradient(0, 0, size, size);
+        gradient.addColorStop(0, qrColor);
+        gradient.addColorStop(1, '#6c63ff'); // Use secondary color for gradient
+        
+        // Draw the QR code with gradient
+        ctx.drawImage(tempCanvas, 0, 0);
+        
+        // Apply gradient by using composite operation
+        ctx.globalCompositeOperation = 'source-in';
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+        ctx.globalCompositeOperation = 'source-over';
+      } else {
+        // Default design - just redraw with custom colors
+        ctx.drawImage(tempCanvas, 0, 0);
+      }
+    }
+
+    // Add logo to the center of the QR code
+    function addLogoToQR(canvas, logo, logoSizePercent) {
+      const ctx = canvas.getContext('2d');
+      const qrSize = canvas.width;
+      const logoSize = (qrSize * logoSizePercent) / 100;
+      
+      // Calculate position to center the logo
+      const x = (qrSize - logoSize) / 2;
+      const y = (qrSize - logoSize) / 2;
+      
+      // Draw white background for logo
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 2, y - 2, logoSize + 4, logoSize + 4);
+      
+      // Draw the logo
+      ctx.drawImage(logo, x, y, logoSize, logoSize);
+    }
+
+    // helper to download dataURL
+    function downloadDataURL(dataURL, filename) {
+      const a = document.createElement('a');
+      a.href = dataURL;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    downloadPngBtn.addEventListener('click', () => {
+      if (!lastCanvas) { alert('Please generate a QR code first.'); return; }
+      const dataURL = lastCanvas.toDataURL('image/png');
+      downloadDataURL(dataURL, 'qr.png');
+    });
+
+    downloadJpegBtn.addEventListener('click', () => {
+      if (!lastCanvas) { alert('Please generate a QR code first.'); return; }
+      // white background for jpeg
+      const w = lastCanvas.width, h = lastCanvas.height;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(lastCanvas,0,0);
+      const dataURL = c.toDataURL('image/jpeg', 0.92);
+      downloadDataURL(dataURL, 'qr.jpg');
+    });
+
+    downloadPdfBtn.addEventListener('click', async () => {
+      if (!lastCanvas) { alert('Please generate a QR code first.'); return; }
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit:'px', format:[lastCanvas.width + 40, lastCanvas.height + 80] });
+      // Add title text
+      pdf.setFontSize(14);
+      pdf.text('QR for upload link', 20, 25);
+      // convert canvas to image
+      const dataURL = lastCanvas.toDataURL('image/png');
+      // place image
+      pdf.addImage(dataURL, 'PNG', 20, 40, lastCanvas.width, lastCanvas.height);
+      pdf.save('qr.pdf');
+    });
+
+    clearBtn.addEventListener('click', () => {
+      document.getElementById('url').value = '';
+      clearQR();
+    });
+
+    // Initialize
+    clearQR();
+  </script>
+</body>
+</html>
